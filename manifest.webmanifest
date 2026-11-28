@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Daily Work Report",
+  "short_name": "Work Report",
+  "description": "Log daily office tasks, track progress and export reports to PDF, Excel and CSV.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f9",
+  "theme_color": "#17253c",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/1-dashboard.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow" },
+    { "src": "screenshots/4-report.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow" }
+  ]
+}

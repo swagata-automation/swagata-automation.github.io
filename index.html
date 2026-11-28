@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Work Report · Task Tracker</title>
+<meta name="description" content="Log daily office tasks, track progress and export reports to PDF, Excel and CSV.">
+<meta name="theme-color" content="#17253c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Work Report">
+<style>
+:root{--bg:#f4f6f9;--paper:#fff;--ink:#202735;--muted:#6b7280;--line:#e2e6ec;--navy:#17253c;--blue:#4169a8;--blue-light:#eaf0f9;--green:#2f855a;--green-light:#e7f4ec;--amber:#b7791f;--amber-light:#fff4df;--red:#b94a48;--red-light:#faeaea;--shadow:0 4px 16px rgba(30,45,70,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:20px clamp(16px,3vw,40px);display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:4px solid #5476aa}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:11px;background:#3c5c91;display:grid;place-items:center;font-weight:800;font-size:17px}.eyebrow{font-size:11px;letter-spacing:1.6px;color:#b9c8dc;font-weight:700}.brand h1{margin:2px 0 0;font-size:22px;font-weight:700}.clock{text-align:right;color:#dce5f1;font-size:12px}.clock strong{display:block;font-size:18px;color:white;font-weight:650}
+main{max-width:1440px;margin:22px auto;padding:0 18px 40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:11px;padding:15px 18px;box-shadow:var(--shadow)}.stat:nth-child(2){border-top-color:var(--green)}.stat:nth-child(3){border-top-color:#c28b2c}.stat:nth-child(4){border-top-color:#bd5b56}.stat b{display:block;font-size:30px;line-height:1.2}.stat span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-top:5px}
+.progressbox{margin:15px 0 18px;background:white;border:1px solid var(--line);border-radius:11px;padding:13px 17px}.progresshead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}.progressbar{height:8px;background:#e9edf2;border-radius:99px;overflow:hidden}.progressbar div{height:100%;background:var(--green);width:0;transition:width .2s}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.nav button{border:1px solid transparent;background:transparent;color:#465164;padding:10px 15px;border-radius:9px;font-weight:650;cursor:pointer}.nav button.active{background:var(--navy);color:white}.nav button:hover:not(.active){background:#e8edf4}
+.toolbar{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(4,minmax(120px,.65fr)) auto auto;gap:9px;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select{min-width:0;width:100%;height:38px;border:1px solid #d6dce5;border-radius:8px;padding:0 10px;background:white;color:var(--ink);font:inherit}.btn{border:1px solid #d2d8e2;background:white;color:#344054;border-radius:8px;padding:9px 12px;font:650 13px "Segoe UI",system-ui;cursor:pointer;white-space:nowrap}.btn:hover{background:#f1f4f8}.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}.btn.primary:hover{background:#35578f}.btn.dark{background:var(--navy);color:white;border-color:var(--navy)}.btn.good{background:var(--green-light);color:var(--green);border-color:#c8e3d2}.btn.danger{color:var(--red);border-color:#efd0d0}.btn.small{padding:5px 8px;font-size:12px}
+.panel{display:none}.panel.active{display:block}.surface{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.surfacehead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.surfacehead h2{font-size:16px;margin:0}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:950px}th{background:#f7f8fa;color:#687386;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:750;text-align:left;padding:12px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}td{padding:12px 10px;border-bottom:1px solid #edf0f4;vertical-align:middle;font-size:13px}tbody tr:hover{background:#fafbfd}tbody tr:last-child td{border-bottom:0}.taskname{font-weight:700;color:#27364d;max-width:300px}.sub{font-size:11px;color:var(--muted);margin-top:3px}.strike{text-decoration:line-through;color:#7c8797}.tag{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;background:#edf0f4;color:#596579}.tag.done{background:var(--green-light);color:var(--green)}.tag.progress{background:var(--blue-light);color:var(--blue)}.tag.pending{background:var(--amber-light);color:var(--amber)}.priority{font-weight:650}.priority.High{color:var(--red)}.priority.Medium{color:var(--amber)}.priority.Low{color:var(--green)}.actions{display:flex;gap:5px;align-items:center}.empty{padding:35px 16px;text-align:center;color:var(--muted)}
+section.card{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}.card h2{margin:0 0 14px;font-size:17px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.field label{display:block;font-size:12px;font-weight:700;color:#5c6678;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid #d3d9e3;border-radius:8px;padding:10px;font:inherit;color:var(--ink);background:white}.field textarea{min-height:84px;resize:vertical}.span2{grid-column:span 2}.span3{grid-column:1/-1}.formactions{display:flex;gap:9px;justify-content:flex-end;margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+.projectlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.project{border:1px solid var(--line);border-radius:10px;padding:14px}.project h3{margin:0 0 5px;font-size:15px}.project p{margin:0 0 12px;color:var(--muted);font-size:12px}.reportgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.reporttile{border:1px solid var(--line);border-radius:10px;padding:15px}.reporttile b{font-size:24px;display:block}.reporttile span{font-size:12px;color:var(--muted)}
+.auditgate{max-width:480px;margin:20px auto;padding:20px;border:1px solid var(--line);border-radius:12px}.auditgate input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:7px 0 12px}
+.note{color:var(--muted);font-size:12px;margin:10px 0 0}.modalback{display:none;position:fixed;inset:0;background:rgba(17,27,44,.48);z-index:20;padding:20px;overflow:auto}.modalback.open{display:block}.modal{max-width:760px;margin:3vh auto;background:white;border-radius:14px;box-shadow:0 20px 60px #0d182c44;overflow:hidden}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;background:#f8f9fb;border-bottom:1px solid var(--line)}.modalhead h2{font-size:18px;margin:0}.modalbody{padding:20px}.close{border:0;background:transparent;font-size:24px;cursor:pointer;color:#667085}
+@media(max-width:1000px){.toolbar{grid-template-columns:repeat(3,1fr)}.toolbar input{grid-column:span 2}.toolbar .addbtn{grid-column:auto}.grid{grid-template-columns:repeat(2,1fr)}.span3{grid-column:1/-1}}
+@media(max-width:650px){header{align-items:flex-start}.clock{display:none}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:25px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.grid{grid-template-columns:1fr}.span2,.span3{grid-column:auto}.reportgrid{grid-template-columns:1fr 1fr}.nav{gap:3px}.nav button{padding:9px 10px;font-size:12px}main{padding:0 10px 30px}}
+
+/* Responsive usability refinements */
+:focus-visible{outline:3px solid #8db4ef;outline-offset:2px}
+button,input,select,textarea{touch-action:manipulation}
+@media(max-width:760px){
+  main{padding-left:12px;padding-right:12px}
+  .toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .toolbar input{grid-column:1/-1}
+  .toolbar select{width:100%;min-width:0}
+  .toolbar .addbtn{grid-column:1/-1;min-height:44px}
+  .toolbar #exportCsv{grid-column:1/-1}
+  .surfacehead{padding:13px}
+  .surfacehead h2{font-size:15px}
+  .tablewrap{overflow:visible}
+  table{min-width:0}
+  table thead{display:none}
+  table tbody{display:block;padding:8px}
+  table tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:11px;margin:9px 0;padding:6px 11px;box-shadow:0 2px 8px rgba(30,45,70,.04)}
+  table tbody td{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #edf0f4;overflow-wrap:anywhere}
+  table tbody td:last-child{border-bottom:0}
+  table tbody td::before{content:attr(data-label);font-size:10px;text-transform:uppercase;letter-spacing:.4px;font-weight:750;color:#778195}
+  table tbody td[colspan]::before{content:none}
+  table tbody td[colspan]{display:block}
+  .taskname{max-width:none}
+  .actions{flex-wrap:wrap}
+  .btn{min-height:36px}
+  .projectlist{grid-template-columns:1fr}
+  .formactions{position:sticky;bottom:0;background:white;padding:12px 0 2px;z-index:2}
+  .formactions .btn{flex:1}
+  .modalback{padding:8px}
+  .modal{margin:1vh auto;border-radius:12px}
+  .modalbody{padding:14px}
+  .modalhead{padding:14px}
+}
+@media(max-width:420px){
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat b{font-size:23px}
+  .stat span{font-size:10px}
+  .nav button{flex:1 1 auto}
+  table tbody td{grid-template-columns:82px minmax(0,1fr);gap:8px;font-size:12px}
+  .actions .btn{padding:6px 8px}
+  .reportgrid{grid-template-columns:1fr 1fr}
+}
+
+
+/* Reports & Export */
+.reporthead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.rpfilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;padding:14px;background:#f7f9fc;border:1px solid var(--line);border-radius:10px}
+.rpfilters .rpcustom{display:none}.rpfilters.custom .rpcustom{display:block}
+.rpcheck label{display:flex!important;align-items:center;gap:8px;height:41px;margin:0!important;font-size:13px!important;color:var(--ink)!important;cursor:pointer}.rpcheck input{width:auto!important;margin:0}
+.exportbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.btn.exp{display:inline-flex;align-items:center;gap:8px;padding:8px 13px 8px 8px}
+.btn.exp .ico{font-size:10px;font-weight:800;letter-spacing:.4px;color:#fff;border-radius:5px;padding:4px 6px}
+.btn.pdf .ico{background:#c0392b}.btn.xls .ico{background:#1e7145}.btn.csvb .ico{background:#4169a8}
+.btn.exp[disabled]{opacity:.6;cursor:progress}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}.kpi b{display:block;font-size:22px;line-height:1.2}.kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.kpi.done b{color:var(--green)}.kpi.prog b{color:var(--blue)}.kpi.pend b{color:var(--amber)}
+.kpi .minibar{height:5px;background:#e9edf2;border-radius:9px;margin-top:7px;overflow:hidden}.kpi .minibar i{display:block;height:100%;background:var(--green)}
+.rpsection{margin-top:20px}.rpsection h3{font-size:14px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rpsection h3 small{font-weight:500;color:var(--muted);font-size:12px}
+.rptable{border:1px solid var(--line);border-radius:10px;overflow:hidden}.rptable table{min-width:720px}.rptable.small table{min-width:520px}
+.pbar{display:inline-block;width:70px;height:6px;background:#e9edf2;border-radius:9px;vertical-align:middle;margin-right:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--green)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:9px;font-size:13px;box-shadow:0 10px 30px #0d182c44;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  .reporthead{flex-direction:column}
+  .rpfilters{grid-template-columns:1fr 1fr;padding:11px}
+  .rpcheck{grid-column:1/-1}
+  .exportbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.exportbar .btn{white-space:normal;min-width:0}
+  .exportbar .btn{justify-content:center;min-height:44px}
+  .exportbar .exp.pdf{grid-column:1/-1}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rptable{border:0;border-radius:0}.rptable table,.rptable.small table{min-width:0}
+  .rptable tbody{padding:0!important}
+}
+.hdright{display:flex;align-items:center;gap:16px}.installbtn{background:#2c4a7a;color:#fff;border-color:#5476aa}.installbtn:hover{background:#3c5c91}.in-app .installbtn{display:none}
+#view-projects.panel{display:block!important;margin:0 0 18px}
+#view-projects.panel .card{margin-bottom:12px}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">DR</div><div><div class="eyebrow">TASK TRACKER</div><h1>Daily Work Report</h1></div></div><div class="hdright"><button class="btn installbtn" id="installBtn" hidden>⤓ Install app</button><div class="clock"><span id="dateNow"></span><strong id="timeNow"></strong></div></div></header>
+<main>
+<div class="stats"><div class="stat"><b id="totalCount">0</b><span>Total</span></div><div class="stat"><b id="doneCount">0</b><span>Completed</span></div><div class="stat"><b id="progressCount">0</b><span>In Progress</span></div><div class="stat"><b id="pendingCount">0</b><span>Pending</span></div></div>
+<div class="progressbox"><div class="progresshead"><span>Overall Completion</span><span id="progressPercent">0%</span></div><div class="progressbar"><div id="progressFill"></div></div></div>
+<div class="panel" id="view-projects"><section class="card"><h2 id="projectFormHeading">Add / Edit Project</h2><form id="projectForm"><input type="hidden" id="projectEditId"><div class="grid"><div class="field"><label>Project name *</label><input id="projectName" maxlength="100" required placeholder="e.g. project"></div><div class="field"><label>Project description</label><input id="projectDescription" maxlength="200" placeholder="Optional"></div><div class="field"><label>Project color</label><select id="projectColor"><option value="#4169a8">Blue</option><option value="#2f855a">Green</option><option value="#b7791f">Amber</option><option value="#7656a5">Purple</option><option value="#b94a48">Rose</option></select></div></div><div class="formactions"><button class="btn" type="button" id="clearProjectForm">Clear</button><button class="btn primary" type="submit" id="saveProjectBtn">Save Project</button></div><p class="note">Create a project here, or select Edit from a project card to update it. Save Project applies your changes.</p></form></section><section class="card"><h2>Your Projects</h2><div class="projectlist" id="projectList"></div></section></div>
+<div class="nav" id="tabs">
+<button class="active" data-view="all">All Tasks</button><button data-view="today">Today's Work</button><button data-view="pending">Pending</button><button data-view="doneToday">Done Today</button><button data-view="history">History</button><button data-view="projects">Projects</button><button data-view="report">Reports &amp; Export</button><button data-view="audit">Audit Log 🔒</button>
+</div>
+<div class="toolbar">
+<input id="search" placeholder="Search tasks…">
+<select id="projectFilter"><option value="all">All Projects</option></select>
+<select id="priorityFilter"><option value="all">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+<select id="categoryFilter"><option value="all">All Categories</option></select>
+<select id="sortBy"><option value="newest">Sort: Newest</option><option value="oldest">Sort: Oldest</option><option value="priority">Sort: Priority</option><option value="due">Sort: Due date</option></select>
+<button class="btn primary addbtn" id="addTaskBtn">＋ Add Task</button><button class="btn dark" id="exportCsv" title="Open Reports &amp; Export">Export ⇩</button>
+</div>
+<div class="panel active" id="view-all"><div class="surface"><div class="surfacehead"><h2 id="listHeading">All Tasks</h2><span class="sub" id="listCount">0 tasks</span></div><div class="tablewrap"><table><thead><tr><th>#</th><th>Task ↕</th><th>Project</th><th>Category</th><th>Priority</th><th>Status</th><th>Due date</th><th>Time</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="taskRows"></tbody></table></div></div></div>
+<div class="panel" id="view-history"><section class="card"><h2>Work History</h2><div class="grid"><div class="field"><label>Choose date</label><input type="date" id="historyDate"></div></div><div id="historySummary" class="note"></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Task</th><th>Project</th><th>Category</th><th>Status</th><th>Time</th><th>Notes</th></tr></thead><tbody id="historyRows"></tbody></table></div></section></div>
+
+<div class="panel" id="view-report"><section class="card reportcard">
+<div class="reporthead"><div><h2 style="margin:0">Work Report</h2><p class="note" style="margin:4px 0 0">Pick a period and filters, check the preview, then export.</p></div><span class="tag progress" id="rpPeriodTag">Today</span></div>
+<div class="rpfilters">
+<div class="field"><label for="rpRange">Period</label><select id="rpRange"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="last7">Last 7 days</option><option value="month">This month</option><option value="lastmonth">Last month</option><option value="all">All time</option><option value="custom">Custom range…</option></select></div>
+<div class="field rpcustom"><label for="rpFrom">From</label><input type="date" id="rpFrom"></div>
+<div class="field rpcustom"><label for="rpTo">To</label><input type="date" id="rpTo"></div>
+<div class="field"><label for="rpProject">Project</label><select id="rpProject"><option value="all">All projects</option></select></div>
+<div class="field"><label for="rpStatus">Status</label><select id="rpStatus"><option value="all">All statuses</option><option>Done</option><option>In Progress</option><option>Pending</option></select></div>
+<div class="field rpcheck"><label><input type="checkbox" id="rpNotes" checked> Include notes</label></div>
+</div>
+<div class="exportbar" role="group" aria-label="Export report">
+<button class="btn exp pdf" id="exportPdf" type="button"><span class="ico">PDF</span><span>Download PDF</span></button>
+<button class="btn exp xls" id="exportXlsx" type="button"><span class="ico">XLS</span><span>Download Excel</span></button>
+<button class="btn exp csvb" id="exportCsvReport" type="button"><span class="ico">CSV</span><span>Download CSV</span></button>
+<button class="btn" id="printReport" type="button">Print</button>
+<button class="btn" id="copyReport" type="button">Copy as text</button>
+</div>
+<div id="reportContent"></div>
+</section></div>
+<div class="panel" id="view-audit"><section class="card"><h2>Audit Log</h2><div id="auditGate"></div><div id="auditContent" hidden><div class="actions" style="margin-bottom:12px"><button class="btn" id="lockAudit">Lock</button><button class="btn" id="changePassword">Change password</button><button class="btn" id="exportAudit">Export audit CSV</button></div><div class="tablewrap"><table><thead><tr><th>Timestamp</th><th>Action</th><th>Task / Project</th><th>Details</th></tr></thead><tbody id="auditRows"></tbody></table></div></div><p class="note">Password is a local screen lock, not encryption. Data is stored in this browser.</p></section></div>
+<section class="card" style="margin-top:16px"><h2>Backup & Data</h2><div class="actions"><button class="btn" id="exportBackup">Export backup (JSON)</button><label class="btn" for="importBackup" style="cursor:pointer">Import backup</label><input type="file" id="importBackup" accept="application/json" hidden><button class="btn danger" id="clearAll">Clear all data</button></div><p class="note">Save a backup regularly. Browser storage is device-specific.</p></section>
+</main>
+<div class="modalback" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Add Task</h2><button class="close" id="closeModal" aria-label="Close">×</button></div><div class="modalbody"><form id="taskForm"><input type="hidden" id="taskId"><div class="grid">
+<div class="field span2"><label>Task name *</label><input id="taskName" required maxlength="200" placeholder="Describe the task"></div>
+<div class="field"><label>Project *</label><select id="taskProject" required></select></div>
+<div class="field"><label>Category / Type</label><select id="taskCategory"><option>Testing</option><option>Automation</option><option>API Testing</option><option>Bug Investigation</option><option>Meeting</option><option>Documentation</option><option>Deployment / Release</option><option>Support</option><option>Other</option></select></div>
+<div class="field"><label>Priority</label><select id="taskPriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+<div class="field"><label>Status</label><select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Done</option></select></div>
+<div class="field"><label>Work date</label><input type="date" id="taskDate"></div>
+<div class="field"><label>Due date</label><input type="date" id="taskDue"></div>
+<div class="field"><label>Start time</label><input type="time" id="taskStart"></div>
+<div class="field"><label>End time</label><input type="time" id="taskEnd"></div>
+<div class="field"><label>Duration (minutes)</label><input type="number" id="taskDuration" min="0" step="1" value="0"></div>
+<div class="field span3"><label>Notes / completed work / next steps</label><textarea id="taskNotes" placeholder="What was done, pending actions, blockers…"></textarea></div>
+</div><div class="formactions"><button class="btn" type="button" id="cancelTask">Cancel</button><button class="btn primary" type="submit" id="saveTask">Save Task</button></div></form></div></div></div>
+<script>
+const STORE='dailyWorkTracker_v3',AUDIT='dailyWorkTracker_audit_v3',PASS='dailyWorkTracker_password_v3';
+const $=id=>document.getElementById(id),today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},now=()=>new Date().toISOString(),uid=()=>crypto.randomUUID();
+function read(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
+let data=read(STORE,{projects:[],tasks:[]}),audit=read(AUDIT,[]),unlocked=false;
+if(!Array.isArray(data.projects))data.projects=[];if(!Array.isArray(data.tasks))data.tasks=[];
+if(!data.projects.length)data.projects=[{id:uid(),name:'General',description:'General office work',color:'#4169a8',createdAt:now()}];
+function persist(){localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(AUDIT,JSON.stringify(audit))}
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function projectName(id){return data.projects.find(p=>p.id===id)?.name||'Unassigned'}
+function log(action,thing,detail=''){audit.unshift({at:now(),action,thing:thing?.name||thing?.title||'—',detail});if(audit.length>4000)audit.length=4000;persist()}
+function duration(t){let n=Math.max(0,Math.round(Number(t.duration)||0));return `${Math.floor(n/60)}h ${String(n%60).padStart(2,'0')}m`}
+function statusClass(s){return s==='Done'?'done':s==='In Progress'?'progress':'pending'}
+function switchView(v){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='view-'+v));if(v==='audit')renderAuditGate();render()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(b.dataset.view==='projects'){document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));$('view-projects').scrollIntoView({behavior:'smooth',block:'start'});return}switchView(b.dataset.view)});
+function populateProjectSelects(){let opts=data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('taskProject').innerHTML=opts||'<option value="">Add a project first</option>';let selected=$('projectFilter').value;$('projectFilter').innerHTML='<option value="all">All Projects</option>'+opts;$('projectFilter').value=[...$('projectFilter').options].some(o=>o.value===selected)?selected:'all'}
+function updateCategories(){let cats=[...new Set(data.tasks.map(t=>t.category).filter(Boolean))].sort(),sel=$('categoryFilter').value;$('categoryFilter').innerHTML='<option value="all">All Categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('categoryFilter').value=cats.includes(sel)?sel:'all'}
+function renderStats(){let n=data.tasks.length,d=data.tasks.filter(t=>t.status==='Done').length,p=data.tasks.filter(t=>t.status==='In Progress').length,q=data.tasks.filter(t=>t.status==='Pending').length,pc=n?Math.round(d/n*100):0;$('totalCount').textContent=n;$('doneCount').textContent=d;$('progressCount').textContent=p;$('pendingCount').textContent=q;$('progressPercent').textContent=pc+'%';$('progressFill').style.width=pc+'%'}
+function taskActions(t){return `<div class="actions"><button class="btn small" title="Copy task" onclick="copyTask('${t.id}')">▢</button><button class="btn small" onclick="editTask('${t.id}')">Edit</button>${t.status==='Done'?`<button class="btn small" onclick="setStatus('${t.id}','Pending')">Undo</button>`:`<button class="btn small good" onclick="setStatus('${t.id}','Done')">Done</button>`}<button class="btn small danger" onclick="deleteTask('${t.id}')">Del</button></div>`}
+function row(t,i){return `<tr><td data-label="#">${i+1}</td><td data-label="Task"><div class="taskname ${t.status==='Done'?'strike':''}">${esc(t.name)}</div><div class="sub">${esc(t.workDate||'')}</div></td><td data-label="Project">${esc(projectName(t.projectId))}</td><td data-label="Category">${esc(t.category)}</td><td data-label="Priority"><span class="priority ${esc(t.priority)}">${esc(t.priority)}</span></td><td data-label="Status"><span class="tag ${statusClass(t.status)}">${esc(t.status)}</span></td><td data-label="Due date">${esc(t.dueDate||'—')}</td><td data-label="Time">${esc(t.startTime||'—')}${t.endTime?' – '+esc(t.endTime):''}<div class="sub">${duration(t)}</div></td><td data-label="Notes" style="max-width:190px">${esc(t.notes||'—')}</td><td data-label="Actions">${taskActions(t)}</td></tr>`}
+function filteredTasks(){let v=document.querySelector('.nav button.active')?.dataset.view||'all',q=$('search').value.toLowerCase(),project=$('projectFilter').value,priority=$('priorityFilter').value,category=$('categoryFilter').value;let arr=data.tasks.filter(t=>(v==='pending'?t.status==='Pending':v==='doneToday'?t.status==='Done'&&t.completedAt?.slice(0,10)===today():v==='today'?t.workDate===today():true)&&(project==='all'||t.projectId===project)&&(priority==='all'||t.priority===priority)&&(category==='all'||t.category===category)&&(`${t.name} ${t.notes} ${t.category} ${projectName(t.projectId)}`).toLowerCase().includes(q));let sort=$('sortBy').value;arr.sort((a,b)=>sort==='oldest'?a.createdAt.localeCompare(b.createdAt):sort==='priority'?['High','Medium','Low'].indexOf(a.priority)-['High','Medium','Low'].indexOf(b.priority):sort==='due'?(a.dueDate||'9999').localeCompare(b.dueDate||'9999'):b.createdAt.localeCompare(a.createdAt));return arr}
+function renderTasks(){let v=document.querySelector('.nav button.active')?.dataset.view||'all';let labels={all:'All Tasks',today:"Today's Work",pending:'Pending Tasks',doneToday:'Done Today'};$('listHeading').textContent=labels[v]||'Tasks';let arr=filteredTasks();$('listCount').textContent=arr.length+' tasks';$('taskRows').innerHTML=arr.length?arr.map(row).join(''):`<tr><td colspan="10"><div class="empty">No tasks here yet. Click ＋ Add Task to add your work.</div></td></tr>`}
+function renderHistory(){let date=$('historyDate').value||today(),arr=data.tasks.filter(t=>t.workDate===date);$('historySummary').textContent=`${arr.length} task(s) · Recorded time: ${duration({duration:arr.reduce((s,t)=>s+Number(t.duration||0),0)})}`;$('historyRows').innerHTML=arr.length?arr.map(t=>`<tr><td data-label="Task">${esc(t.name)}</td><td data-label="Project">${esc(projectName(t.projectId))}</td><td data-label="Category">${esc(t.category)}</td><td data-label="Status"><span class="tag ${statusClass(t.status)}">${esc(t.status)}</span></td><td data-label="Time">${duration(t)}</td><td data-label="Notes">${esc(t.notes||'—')}</td></tr>`).join(''):`<tr><td colspan="6"><div class="empty">No work recorded for this date.</div></td></tr>`}
+function renderProjects(){$('projectList').innerHTML=data.projects.map(p=>{let ts=data.tasks.filter(t=>t.projectId===p.id),done=ts.filter(t=>t.status==='Done').length;return `<div class="project" style="border-left:4px solid ${esc(p.color)}"><h3>${esc(p.name)}</h3><p>${esc(p.description||'No description')}<br>${ts.length} task(s) · ${done} completed</p><div class="actions"><button class="btn small" onclick="filterProject('${p.id}')">View tasks</button><button class="btn small" onclick="editProject('${p.id}')">Edit</button><button class="btn small" onclick="copyProject('${p.id}')">Copy</button>${p.name!=='General'?`<button class="btn small danger" onclick="deleteProject('${p.id}')">Delete</button>`:''}</div></div>`}).join('')}
+function render(){populateProjectSelects();updateCategories();renderStats();renderTasks();renderHistory();renderProjects();renderReport();renderAudit()}
+function openModal(task=null){if(!data.projects.length){alert('Please add a project first.');switchView('projects');return}$('taskForm').reset();$('taskId').value='';$('taskDate').value=today();$('taskDuration').value=0;$('taskProject').value=$('projectFilter').value!=='all'&&data.projects.some(p=>p.id===$('projectFilter').value)?$('projectFilter').value:data.projects[0].id;$('modalTitle').textContent=task?'Edit Task':'Add Task';$('saveTask').textContent=task?'Save Changes':'Save Task';if(task){$('taskId').value=task.id;$('taskName').value=task.name;$('taskProject').value=task.projectId;$('taskCategory').value=task.category;$('taskPriority').value=task.priority;$('taskStatus').value=task.status;$('taskDate').value=task.workDate;$('taskDue').value=task.dueDate||'';$('taskStart').value=task.startTime||'';$('taskEnd').value=task.endTime||'';$('taskDuration').value=task.duration||0;$('taskNotes').value=task.notes||''}$('taskModal').classList.add('open');setTimeout(()=>$('taskName').focus(),50)}
+function closeModal(){$('taskModal').classList.remove('open')}
+$('addTaskBtn').onclick=()=>openModal();$('closeModal').onclick=closeModal;$('cancelTask').onclick=closeModal;$('taskModal').onclick=e=>{if(e.target===$('taskModal'))closeModal()};
+$('taskForm').onsubmit=e=>{e.preventDefault();let id=$('taskId').value,old=data.tasks.find(t=>t.id===id),start=$('taskStart').value,end=$('taskEnd').value,mins=Number($('taskDuration').value)||0;if(start&&end&&mins===0){let [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);mins=Math.max(0,(eh*60+em)-(sh*60+sm));if(mins<0)mins+=1440}
+let t={id:id||uid(),name:$('taskName').value.trim(),projectId:$('taskProject').value,category:$('taskCategory').value,priority:$('taskPriority').value,status:$('taskStatus').value,workDate:$('taskDate').value||today(),dueDate:$('taskDue').value,startTime:start,endTime:end,duration:mins,notes:$('taskNotes').value.trim(),createdAt:old?.createdAt||now(),updatedAt:now(),completedAt:$('taskStatus').value==='Done'?(old?.completedAt||now()):null};if(!t.name)return;if(old){data.tasks=data.tasks.map(x=>x.id===id?t:x);log('Task edited',t,`Project: ${projectName(t.projectId)}`)}else{data.tasks.unshift(t);log('Task added',t,`Project: ${projectName(t.projectId)}`)}persist();closeModal();render()};
+window.editTask=id=>{let t=data.tasks.find(t=>t.id===id);if(t)openModal(t)};
+window.copyTask=id=>{let t=data.tasks.find(t=>t.id===id);if(!t)return;let c={...t,id:uid(),name:t.name+' (copy)',status:'Pending',duration:0,startTime:'',endTime:'',createdAt:now(),updatedAt:now(),completedAt:null};data.tasks.unshift(c);log('Task copied',c,`Copied from task ${id}`);persist();render()};
+window.setStatus=(id,status)=>{let t=data.tasks.find(t=>t.id===id);if(!t)return;t.status=status;t.updatedAt=now();t.completedAt=status==='Done'?now():null;log(status==='Done'?'Task completed':'Task reopened',t);persist();render()};
+window.deleteTask=id=>{let t=data.tasks.find(t=>t.id===id);if(!t||!confirm(`Delete task "${t.name}"?`))return;data.tasks=data.tasks.filter(t=>t.id!==id);log('Task deleted',t);persist();render()};
+function clearProjectForm(){$('projectForm').reset();$('projectEditId').value='';$('projectFormHeading').textContent='Add / Edit Project';$('saveProjectBtn').textContent='Save Project';$('projectColor').value='#4169a8'}
+$('clearProjectForm').onclick=clearProjectForm;
+$('projectForm').onsubmit=e=>{e.preventDefault();let id=$('projectEditId').value,name=$('projectName').value.trim(),old=data.projects.find(p=>p.id===id);if(!name)return;if(data.projects.some(p=>p.id!==id&&p.name.toLowerCase()===name.toLowerCase())){alert('A project with this name already exists.');return}let p={id:id||uid(),name,description:$('projectDescription').value.trim(),color:$('projectColor').value,createdAt:old?.createdAt||now(),updatedAt:now()};if(old){data.projects=data.projects.map(x=>x.id===id?p:x);log('Project edited',p)}else{data.projects.push(p);log('Project added',p)}persist();clearProjectForm();render()};
+window.filterProject=id=>{$('projectFilter').value=id;switchView('all')};
+window.editProject=id=>{let p=data.projects.find(p=>p.id===id);if(!p)return;$('projectEditId').value=p.id;$('projectName').value=p.name;$('projectDescription').value=p.description||'';$('projectColor').value=p.color||'#4169a8';$('projectFormHeading').textContent='Edit Project';$('saveProjectBtn').textContent='Save Changes';$('projectName').focus();document.getElementById('projectForm').scrollIntoView({behavior:'smooth',block:'start'})};
+window.copyProject=id=>{let p=data.projects.find(p=>p.id===id);if(!p)return;let copy={...p,id:uid(),name:p.name+' (copy)',createdAt:now(),updatedAt:now()};data.projects.push(copy);log('Project copied',copy,`Copied from ${p.name}; tasks were not copied`);persist();render()};
+
+window.deleteProject=id=>{let p=data.projects.find(p=>p.id===id);if(!p)return;let count=data.tasks.filter(t=>t.projectId===id).length;if(!confirm(`Delete project "${p.name}"? ${count} task(s) will be moved to General.`))return;let general=data.projects.find(p=>p.name==='General');data.tasks.forEach(t=>{if(t.projectId===id)t.projectId=general?.id||''});data.projects=data.projects.filter(p=>p.id!==id);log('Project deleted',p,`${count} task(s) reassigned to General`);persist();render()};
+['search','projectFilter','priorityFilter','categoryFilter','sortBy'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('historyDate').value=today();$('historyDate').onchange=renderHistory;
+function download(name,content,type){saveBlob(name,new Blob([/^text\/csv/.test(type)?'\ufeff'+content:content],{type}))}
+async function hash(s){let d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function renderAuditGate(){let saved=localStorage.getItem(PASS);$('auditContent').hidden=!unlocked;if(unlocked){$('auditGate').innerHTML='';return}$('auditGate').innerHTML=`<div class="auditgate"><p>${saved?'Enter password to view audit history.':'Create a password to protect the audit-log view.'}</p><form id="auditLogin"><label>${saved?'Password':'New password (6+ characters)'}</label><input id="auditPassword" type="password" required minlength="${saved?1:6}"><button class="btn primary">${saved?'Unlock':'Set password & unlock'}</button><p id="auditError" class="note"></p></form></div>`;$('auditLogin').onsubmit=async e=>{e.preventDefault();let p=$('auditPassword').value,h=await hash(p),old=localStorage.getItem(PASS);if(old&&h!==old){$('auditError').textContent='Incorrect password.';return}if(!old){if(p.length<6){$('auditError').textContent='Use at least 6 characters.';return}localStorage.setItem(PASS,h)}unlocked=true;renderAuditGate();renderAudit()}}
+function renderAudit(){if(!unlocked)return;$('auditRows').innerHTML=audit.length?audit.map(a=>`<tr><td>${esc(new Date(a.at).toLocaleString())}</td><td>${esc(a.action)}</td><td>${esc(a.thing)}</td><td>${esc(a.detail)}</td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">No audit activity yet.</div></td></tr>`}
+$('lockAudit').onclick=()=>{unlocked=false;renderAuditGate()};
+$('changePassword').onclick=async()=>{let old=prompt('Current password:');if(old===null)return;if(await hash(old)!==localStorage.getItem(PASS)){alert('Incorrect password.');return}let p=prompt('New password (at least 6 characters):');if(!p||p.length<6){alert('Password must contain at least 6 characters.');return}localStorage.setItem(PASS,await hash(p));alert('Password changed.')};
+$('exportAudit').onclick=()=>{if(unlocked)download('audit-log.csv',csv([['Timestamp','Action','Task/Project','Details'],...audit.map(a=>[a.at,a.action,a.thing,a.detail])]),'text/csv')};
+$('exportBackup').onclick=()=>download('daily-work-tracker-backup.json',JSON.stringify({data,audit,exportedAt:now()},null,2),'application/json');
+$('importBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),v=d.data||d;if(!Array.isArray(v.projects)||!Array.isArray(v.tasks))throw 0;if(!confirm('Import backup and replace current projects and tasks?'))return;data=v;audit=Array.isArray(d.audit)?d.audit:audit;log('Backup imported',null,`${data.projects.length} projects, ${data.tasks.length} tasks`);persist();render();alert('Backup imported.')}catch{alert('Invalid backup file.')}e.target.value=''};
+$('clearAll').onclick=()=>{if(!confirm('Permanently delete all projects, tasks and audit history from this browser?'))return;data={projects:[{id:uid(),name:'General',description:'General office work',color:'#4169a8',createdAt:now()}],tasks:[]};audit=[];persist();render()};
+/* ===== Reports & Export ===== */
+const PRI_ORDER=['High','Medium','Low'];
+function csv(rows){return rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function toast(msg,ms=3200){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
+function isoOf(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function parseIso(s){let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){let d=parseIso(s);d.setDate(d.getDate()+n);return isoOf(d)}
+function niceDate(s){if(!s)return '—';let d=parseIso(s);return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})}
+function mins(n){n=Math.max(0,Math.round(Number(n)||0));return `${Math.floor(n/60)}h ${String(n%60).padStart(2,'0')}m`}
+function rangeBounds(){let r=$('rpRange').value,t=today(),d=parseIso(t);switch(r){
+ case 'today':return [t,t];
+ case 'yesterday':{let y=addDays(t,-1);return [y,y]}
+ case 'week':{let dow=(d.getDay()+6)%7;return [addDays(t,-dow),t]}
+ case 'last7':return [addDays(t,-6),t];
+ case 'month':return [t.slice(0,8)+'01',t];
+ case 'lastmonth':{let a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return [isoOf(a),isoOf(b)]}
+ case 'custom':{let f=$('rpFrom').value||null,to=$('rpTo').value||null;if(f&&to&&f>to)[f,to]=[to,f];return [f,to]}
+ default:return [null,null]}}
+function periodLabel(){let [f,t]=rangeBounds(),name=$('rpRange').selectedOptions[0].text.replace('…','');if(!f&&!t)return 'All time';if(f===t)return `${name==='Custom range'?'':name+' · '}${niceDate(f)}`;return `${niceDate(f)||'Start'} – ${niceDate(t)||'Today'}`}
+function reportModel(){
+ let [f,t]=rangeBounds(),proj=$('rpProject').value,st=$('rpStatus').value;
+ let tasks=data.tasks.filter(x=>(!f||(x.workDate||'')>=f)&&(!t||(x.workDate||'')<=t)&&(proj==='all'||x.projectId===proj)&&(st==='all'||x.status===st))
+  .sort((a,b)=>(a.workDate||'').localeCompare(b.workDate||'')||PRI_ORDER.indexOf(a.priority)-PRI_ORDER.indexOf(b.priority)||(a.startTime||'').localeCompare(b.startTime||''));
+ let cnt=s=>tasks.filter(x=>x.status===s).length,total=tasks.reduce((s,x)=>s+Number(x.duration||0),0);
+ let byProject=data.projects.map(p=>{let ts=tasks.filter(x=>x.projectId===p.id);return {name:p.name,color:p.color||'#4169a8',total:ts.length,done:ts.filter(x=>x.status==='Done').length,progress:ts.filter(x=>x.status==='In Progress').length,pending:ts.filter(x=>x.status==='Pending').length,mins:ts.reduce((s,x)=>s+Number(x.duration||0),0)}}).filter(p=>p.total);
+ let orphan=tasks.filter(x=>!data.projects.some(p=>p.id===x.projectId));if(orphan.length)byProject.push({name:'Unassigned',color:'#9aa3b2',total:orphan.length,done:orphan.filter(x=>x.status==='Done').length,progress:orphan.filter(x=>x.status==='In Progress').length,pending:orphan.filter(x=>x.status==='Pending').length,mins:orphan.reduce((s,x)=>s+Number(x.duration||0),0)});
+ let done=cnt('Done');
+ return {tasks,byProject,period:periodLabel(),from:f,to:t,projectLabel:$('rpProject').selectedOptions[0]?.text||'All projects',statusLabel:$('rpStatus').selectedOptions[0].text,notes:$('rpNotes').checked,generated:new Date().toLocaleString(),total:tasks.length,done,progress:cnt('In Progress'),pending:cnt('Pending'),mins:total,pct:tasks.length?Math.round(done/tasks.length*100):0};
+}
+function fileStem(m){let base='work-report';if(m.from&&m.to&&m.from===m.to)return `${base}-${m.from}`;if(m.from||m.to)return `${base}-${m.from||'start'}_to_${m.to||today()}`;return `${base}-all-time-${today()}`}
+function populateReportProjects(){let s=$('rpProject'),v=s.value;s.innerHTML='<option value="all">All projects</option>'+data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');s.value=[...s.options].some(o=>o.value===v)?v:'all'}
+function renderReport(){
+ populateReportProjects();$('view-report').querySelector('.rpfilters').classList.toggle('custom',$('rpRange').value==='custom');
+ let m=reportModel();$('rpPeriodTag').textContent=m.period;
+ let filt=[m.projectLabel!=='All projects'?m.projectLabel:'',m.statusLabel!=='All statuses'?m.statusLabel:''].filter(Boolean).join(' · ');
+ let kpis=`<div class="kpis"><div class="kpi"><b>${m.total}</b><span>Total tasks</span></div><div class="kpi done"><b>${m.done}</b><span>Completed</span></div><div class="kpi prog"><b>${m.progress}</b><span>In progress</span></div><div class="kpi pend"><b>${m.pending}</b><span>Pending</span></div><div class="kpi"><b>${mins(m.mins)}</b><span>Time recorded</span></div><div class="kpi"><b>${m.pct}%</b><span>Completion</span><div class="minibar"><i style="width:${m.pct}%"></i></div></div></div>`;
+ if(!m.total){$('reportContent').innerHTML=kpis+`<div class="empty" style="border:1px dashed var(--line);border-radius:10px;margin-top:16px">No tasks match <b>${esc(m.period)}</b>${filt?' · '+esc(filt):''}. Try a wider period or different filters.</div>`;setExportEnabled(false);return}
+ setExportEnabled(true);
+ let proj=`<div class="rpsection"><h3>By project <small>${m.byProject.length} project(s)</small></h3><div class="rptable small tablewrap"><table><thead><tr><th>Project</th><th>Tasks</th><th>Done</th><th>In progress</th><th>Pending</th><th>Time</th><th>Completion</th></tr></thead><tbody>${m.byProject.map(p=>{let pc=Math.round(p.done/p.total*100);return `<tr><td data-label="Project"><span><span class="dot" style="background:${esc(p.color)}"></span><b>${esc(p.name)}</b></span></td><td data-label="Tasks">${p.total}</td><td data-label="Done">${p.done}</td><td data-label="In progress">${p.progress}</td><td data-label="Pending">${p.pending}</td><td data-label="Time">${mins(p.mins)}</td><td data-label="Completion"><span><span class="pbar"><i style="width:${pc}%"></i></span>${pc}%</span></td></tr>`}).join('')}</tbody></table></div></div>`;
+ let rows=m.tasks.map(t=>`<tr><td data-label="Date">${esc(niceDate(t.workDate))}</td><td data-label="Task"><div class="taskname">${esc(t.name)}</div></td><td data-label="Project">${esc(projectName(t.projectId))}</td><td data-label="Category">${esc(t.category)}</td><td data-label="Priority"><span class="priority ${esc(t.priority)}">${esc(t.priority)}</span></td><td data-label="Status"><span><span class="tag ${statusClass(t.status)}">${esc(t.status)}</span></span></td><td data-label="Due">${esc(t.dueDate?niceDate(t.dueDate):'—')}</td><td data-label="Time"><span>${esc(t.startTime||'')}${t.endTime?' – '+esc(t.endTime):''}${t.startTime?'<div class="sub">':'<div>'}${duration(t)}</div></span></td>${m.notes?`<td data-label="Notes">${esc(t.notes||'—')}</td>`:''}</tr>`).join('');
+ let list=`<div class="rpsection"><h3>Task details <small>${m.total} task(s)${filt?' · '+esc(filt):''}</small></h3><div class="rptable tablewrap"><table><thead><tr><th>Date</th><th>Task</th><th>Project</th><th>Category</th><th>Priority</th><th>Status</th><th>Due</th><th>Time</th>${m.notes?'<th>Notes</th>':''}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+ $('reportContent').innerHTML=kpis+proj+list;
+}
+function setExportEnabled(on){['exportPdf','exportXlsx','exportCsvReport','printReport','copyReport'].forEach(id=>$(id).disabled=!on)}
+['rpRange','rpFrom','rpTo','rpProject','rpStatus','rpNotes'].forEach(id=>$(id).addEventListener('change',renderReport));
+$('rpFrom').value=addDays(today(),-6);$('rpTo').value=today();
+
+/* ---- Plain text ---- */
+function reportText(){let m=reportModel(),L=[`WORK REPORT — ${m.period}`,`Generated: ${m.generated}`];if(m.projectLabel!=='All projects')L.push(`Project: ${m.projectLabel}`);if(m.statusLabel!=='All statuses')L.push(`Status: ${m.statusLabel}`);
+ L.push('',`Total: ${m.total} | Completed: ${m.done} | In progress: ${m.progress} | Pending: ${m.pending} | Time: ${mins(m.mins)} | Completion: ${m.pct}%`);
+ let sec=(title,arr)=>{L.push('',title.toUpperCase());if(!arr.length){L.push('- None');return}arr.forEach(t=>L.push(`- ${t.name} [${projectName(t.projectId)}] · ${niceDate(t.workDate)} · ${duration(t)}${t.status!=='Done'?' · '+t.status:''}${m.notes&&t.notes?'\n    Notes: '+t.notes:''}`))};
+ sec('Completed',m.tasks.filter(t=>t.status==='Done'));sec('In progress / Pending',m.tasks.filter(t=>t.status!=='Done'));return L.join('\n')}
+$('copyReport').onclick=async()=>{if(APP){APP.copyText(reportText());toast('Report copied to clipboard.');return}try{await navigator.clipboard.writeText(reportText());toast('Report copied to clipboard.')}catch{prompt('Copy report:',reportText())}};
+
+/* ---- CSV ---- */
+function taskRowsForExport(m){return m.tasks.map(t=>{let r=[t.workDate||'',t.name,projectName(t.projectId),t.category,t.priority,t.status,t.dueDate||'',t.startTime||'',t.endTime||'',Number(t.duration)||0,mins(t.duration)];if(m.notes)r.push(t.notes||'');return r})}
+function taskHeader(m){let h=['Work Date','Task','Project','Category','Priority','Status','Due Date','Start','End','Duration (min)','Duration'];if(m.notes)h.push('Notes');return h}
+$('exportCsvReport').onclick=()=>{let m=reportModel();download(fileStem(m)+'.csv',csv([taskHeader(m),...taskRowsForExport(m)]),'text/csv;charset=utf-8');toast(`CSV file ready · ${m.total} task(s)`)};
+
+/* ---- Excel (.xlsx, built in-browser, no library) ---- */
+const CRC_T=(()=>{let t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],central=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+ for(const f of files){const name=enc.encode(f.name),body=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(body);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,body.length,true);h.setUint32(22,body.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),name,body);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,body.length,true);c.setUint32(24,body.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),name);off+=30+name.length+body.length}
+ const cdSize=central.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xesc=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=i=>{let s='';i++;while(i){let m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+// cell: value or {v, s}  (s = style index)
+function sheetXml(rows,{widths=[],freeze=0,filter=null,merges=[]}={}){
+ const cell=(c,ri,ci)=>{if(c==null||c==='')return '';let v=c,s=0;if(typeof c==='object'){v=c.v;s=c.s||0}const r=colL(ci)+(ri+1);if(v==null||v==='')return s?`<c r="${r}" s="${s}"/>`:'';return typeof v==='number'&&isFinite(v)?`<c r="${r}" s="${s}"><v>${v}</v></c>`:`<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`};
+ const body=rows.map((row,ri)=>`<row r="${ri+1}">${(row||[]).map((c,ci)=>cell(c,ri,ci)).join('')}</row>`).join('');
+ const view=freeze?`<sheetViews><sheetView workbookViewId="0"><pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`:'<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>';
+ const cols=widths.length?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${view}<sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${body}</sheetData>${filter?`<autoFilter ref="${filter}"/>`:''}${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`}
+const XSTYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="8"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF17253C"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF17253C"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF6B7280"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF2F855A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFB7791F"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF4169A8"/><name val="Calibri"/></font></fonts>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17253C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F6F9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF0F9"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFD6DCE5"/></left><right style="thin"><color rgb="FFD6DCE5"/></right><top style="thin"><color rgb="FFD6DCE5"/></top><bottom style="thin"><color rgb="FFD6DCE5"/></bottom></border></borders>
+<cellStyleXfs count="1"><xf/></cellStyleXfs>
+<cellXfs count="12"><xf/>
+<xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf fontId="2" applyFont="1"/>
+<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top"/></xf>
+<xf fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf fontId="4" applyFont="1"/>
+<xf fontId="5" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf fontId="6" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf fontId="7" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf numFmtId="9" fontId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top"/></xf>
+<xf fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const ST={head:1,title:2,txt:3,num:4,label:5,muted:6,done:7,pend:8,prog:9,pct:10,val:11};
+const statusStyle=s=>s==='Done'?ST.done:s==='In Progress'?ST.prog:ST.pend;
+function buildXlsx(m){
+ const sum=[[{v:'Work Report',s:ST.title}],[{v:`Period: ${m.period}`,s:ST.muted}],[{v:`Generated: ${m.generated}`+(m.projectLabel!=='All projects'?` · Project: ${m.projectLabel}`:'')+(m.statusLabel!=='All statuses'?` · Status: ${m.statusLabel}`:''),s:ST.muted}],[],
+  [{v:'Summary',s:ST.head},{v:'',s:ST.head}],
+  [{v:'Total tasks',s:ST.label},{v:m.total,s:ST.val}],[{v:'Completed',s:ST.label},{v:m.done,s:ST.val}],[{v:'In progress',s:ST.label},{v:m.progress,s:ST.val}],[{v:'Pending',s:ST.label},{v:m.pending,s:ST.val}],[{v:'Time recorded',s:ST.label},{v:mins(m.mins),s:ST.val}],[{v:'Completion',s:ST.label},{v:m.total?m.done/m.total:0,s:ST.pct}],[],
+  ['Project','Tasks','Done','In progress','Pending','Time (min)','Time','Completion'].map(v=>({v,s:ST.head})),
+  ...m.byProject.map(p=>[{v:p.name,s:ST.txt},{v:p.total,s:ST.num},{v:p.done,s:ST.num},{v:p.progress,s:ST.num},{v:p.pending,s:ST.num},{v:p.mins,s:ST.num},{v:mins(p.mins),s:ST.num},{v:p.total?p.done/p.total:0,s:ST.pct}])];
+ const head=taskHeader(m),rows=taskRowsForExport(m).map(r=>r.map((v,i)=>({v,s:i===5?statusStyle(v):typeof v==='number'?ST.num:ST.txt})));
+ const tw=[12,44,18,18,10,13,12,8,8,14,10];if(m.notes)tw.push(60);
+ const files=[
+  {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+  {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+  {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/><sheet name="Tasks" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Tasks!$A$1:$${colL(head.length-1)}$${rows.length+1}</definedName></definedNames></workbook>`},
+  {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'xl/styles.xml',data:XSTYLES},
+  {name:'xl/worksheets/sheet1.xml',data:sheetXml(sum,{widths:[30,12,10,13,10,12,10,12],merges:['A1:H1','A2:H2','A3:H3']})},
+  {name:'xl/worksheets/sheet2.xml',data:sheetXml([head.map(v=>({v,s:ST.head})),...rows],{widths:tw,freeze:1,filter:`A1:${colL(head.length-1)}${rows.length+1}`})}];
+ return zipStore(files)}
+$('exportXlsx').onclick=async()=>{let m=reportModel();await saveBlob(fileStem(m)+'.xlsx',buildXlsx(m));toast(`Excel file ready · ${m.total} task(s)`)};
+
+/* ---- Print-ready HTML (used for Print and as the PDF fallback) ---- */
+function printHtml(m){const sc=s=>s==='Done'?'#2f855a':s==='In Progress'?'#4169a8':'#b7791f';
+ return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(fileStem(m))}<\/title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:11px/1.4 "Segoe UI",Arial,sans-serif;color:#202735;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hd{background:#17253c;color:#fff;padding:14px 18px;border-radius:8px;display:flex;justify-content:space-between;align-items:flex-end}.hd h1{margin:0;font-size:20px}.hd p{margin:3px 0 0;color:#c9d5e6}
+ .k{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.k div{border:1px solid #e2e6ec;border-radius:7px;padding:8px 10px}.k b{display:block;font-size:17px}.k span{font-size:9px;text-transform:uppercase;color:#6b7280;letter-spacing:.4px}
+ h2{font-size:13px;margin:14px 0 6px;color:#17253c}table{width:100%;border-collapse:collapse}th{background:#17253c;color:#fff;text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.3px;padding:6px}td{border-bottom:1px solid #e2e6ec;padding:6px;vertical-align:top}tr:nth-child(even) td{background:#f7f9fc}thead{display:table-header-group}tr{page-break-inside:avoid}.st{font-weight:700}.ft{margin-top:12px;color:#6b7280;font-size:9px}<\/style><\/head><body>
+ <div class="hd"><div><h1>Work Report</h1><p>${esc(m.period)}${m.projectLabel!=='All projects'?' · '+esc(m.projectLabel):''}${m.statusLabel!=='All statuses'?' · '+esc(m.statusLabel):''}</p></div><p>Generated ${esc(m.generated)}</p></div>
+ <div class="k"><div><b>${m.total}</b><span>Total tasks</span></div><div><b style="color:#2f855a">${m.done}</b><span>Completed</span></div><div><b style="color:#4169a8">${m.progress}</b><span>In progress</span></div><div><b style="color:#b7791f">${m.pending}</b><span>Pending</span></div><div><b>${mins(m.mins)}</b><span>Time recorded</span></div><div><b>${m.pct}%</b><span>Completion</span></div></div>
+ <h2>By project</h2><table><thead><tr><th>Project</th><th>Tasks</th><th>Done</th><th>In progress</th><th>Pending</th><th>Time</th><th>Completion</th></tr></thead><tbody>${m.byProject.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.total}</td><td>${p.done}</td><td>${p.progress}</td><td>${p.pending}</td><td>${mins(p.mins)}</td><td>${Math.round(p.done/p.total*100)}%</td></tr>`).join('')}</tbody></table>
+ <h2>Task details</h2><table><thead><tr><th>Date</th><th>Task</th><th>Project</th><th>Category</th><th>Priority</th><th>Status</th><th>Due</th><th>Time</th>${m.notes?'<th>Notes</th>':''}</tr></thead><tbody>${m.tasks.map(t=>`<tr><td>${esc(niceDate(t.workDate))}</td><td><b>${esc(t.name)}</b></td><td>${esc(projectName(t.projectId))}</td><td>${esc(t.category)}</td><td>${esc(t.priority)}</td><td class="st" style="color:${sc(t.status)}">${esc(t.status)}</td><td>${esc(t.dueDate?niceDate(t.dueDate):'—')}</td><td>${esc(t.startTime||'')}${t.endTime?' – '+esc(t.endTime):''} ${duration(t)}</td>${m.notes?`<td>${esc(t.notes||'')}</td>`:''}</tr>`).join('')}</tbody></table>
+ <p class="ft">Daily Work Report · Task Tracker</p><\/body><\/html>`}
+function printReport(m){if(APP){APP.printHtml(printHtml(m),fileStem(m));return}let f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.setAttribute('aria-hidden','true');document.body.appendChild(f);f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}finally{setTimeout(()=>f.remove(),60000)}},150)};f.srcdoc=printHtml(m)}
+$('printReport').onclick=()=>printReport(reportModel());
+
+/* ---- PDF (jsPDF + AutoTable loaded on first use; falls back to browser "Save as PDF") ---- */
+const PDF_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
+let pdfReady=null;
+function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);setTimeout(no,15000)})}
+function loadPdfLibs(){if(window.jspdf?.jsPDF?.API?.autoTable)return Promise.resolve();return pdfReady??=PDF_LIBS.reduce((p,s)=>p.then(()=>loadScript(s)),Promise.resolve()).catch(e=>{pdfReady=null;throw e})}
+const pdfTxt=s=>String(s??'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/ /g,' ');
+function needsUnicode(m){let all=[m.period,m.projectLabel,...m.tasks.flatMap(t=>[t.name,t.notes,t.category,projectName(t.projectId)]),...m.byProject.map(p=>p.name)].map(pdfTxt).join('');return /[^\x00-\xFF]/.test(all)}
+function buildPdf(m){const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),M=36;
+ const navy=[23,37,60],muted=[107,114,128],sc={Done:[47,133,90],'In Progress':[65,105,168],Pending:[183,121,31]};
+ doc.setFillColor(...navy);doc.roundedRect(M,M,W-2*M,58,6,6,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Work Report',M+16,M+26);
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(201,213,230);doc.text(pdfTxt(m.period+(m.projectLabel!=='All projects'?'  |  '+m.projectLabel:'')+(m.statusLabel!=='All statuses'?'  |  '+m.statusLabel:'')),M+16,M+44);doc.text(pdfTxt('Generated '+m.generated),W-M-16,M+44,{align:'right'});
+ const k=[[String(m.total),'TOTAL TASKS',navy],[String(m.done),'COMPLETED',sc.Done],[String(m.progress),'IN PROGRESS',sc['In Progress']],[String(m.pending),'PENDING',sc.Pending],[mins(m.mins),'TIME RECORDED',navy],[m.pct+'%','COMPLETION',navy]],gap=8,bw=(W-2*M-gap*5)/6,y=M+72;
+ k.forEach(([v,l,c],i)=>{let x=M+i*(bw+gap);doc.setDrawColor(226,230,236);doc.roundedRect(x,y,bw,46,5,5,'S');doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...c);doc.text(v,x+10,y+22);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...muted);doc.text(l,x+10,y+36)});
+ const base={theme:'grid',margin:{left:M,right:M,top:M,bottom:40},styles:{font:'helvetica',fontSize:8.5,cellPadding:5,lineColor:[226,230,236],lineWidth:.5,textColor:[32,39,53],overflow:'linebreak',valign:'top'},headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:8},alternateRowStyles:{fillColor:[247,249,252]}};
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text('By project',M,y+68);
+ doc.autoTable({...base,startY:y+76,head:[['Project','Tasks','Done','In progress','Pending','Time','Completion']],body:m.byProject.map(p=>[pdfTxt(p.name),p.total,p.done,p.progress,p.pending,mins(p.mins),Math.round(p.done/p.total*100)+'%']),columnStyles:{0:{fontStyle:'bold',cellWidth:200}}});
+ let y2=doc.lastAutoTable.finalY+24;if(y2>doc.internal.pageSize.getHeight()-90){doc.addPage();y2=M+10}
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text(`Task details (${m.total})`,M,y2);
+ const head=['Date','Task','Project','Category','Priority','Status','Due','Time'];if(m.notes)head.push('Notes');
+ doc.autoTable({...base,startY:y2+8,head:[head],body:m.tasks.map(t=>{let r=[niceDate(t.workDate),pdfTxt(t.name),pdfTxt(projectName(t.projectId)),pdfTxt(t.category),t.priority,t.status,t.dueDate?niceDate(t.dueDate):'-',(t.startTime?t.startTime+(t.endTime?' - '+t.endTime:'')+'\n':'')+duration(t)];if(m.notes)r.push(pdfTxt(t.notes||''));return r}),
+  columnStyles:m.notes?{0:{cellWidth:62},1:{cellWidth:150,fontStyle:'bold'},2:{cellWidth:75},3:{cellWidth:70},4:{cellWidth:46},5:{cellWidth:58},6:{cellWidth:62},7:{cellWidth:62}}:{0:{cellWidth:70},1:{fontStyle:'bold'},4:{cellWidth:55},5:{cellWidth:65},6:{cellWidth:70},7:{cellWidth:75}},
+  didParseCell:d=>{if(d.section==='body'&&d.column.index===5){d.cell.styles.textColor=sc[d.cell.raw]||navy;d.cell.styles.fontStyle='bold'}}});
+ const n=doc.internal.getNumberOfPages(),H=doc.internal.pageSize.getHeight();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Daily Work Report  |  '+pdfTxt(m.period),M,H-20);doc.text(`Page ${i} of ${n}`,W-M,H-20,{align:'right'})}
+ return doc}
+$('exportPdf').onclick=async()=>{const btn=$('exportPdf'),m=reportModel(),label=btn.lastElementChild.textContent;
+ if(needsUnicode(m)){toast('Your report has special characters, so it opens in the print dialog. Choose "Save as PDF".',5000);printReport(m);return}
+ btn.disabled=true;btn.lastElementChild.textContent='Preparing…';
+ try{await loadPdfLibs();await saveBlob(fileStem(m)+'.pdf',buildPdf(m).output('blob'));toast(`PDF ready · ${m.total} task(s)`)}
+ catch(e){console.warn(e);toast('Offline PDF mode: choose "Save as PDF" in the print dialog.',5000);printReport(m)}
+ finally{btn.disabled=false;btn.lastElementChild.textContent=label}};
+$('exportCsv').onclick=()=>switchView('report');
+
+/* ===== Android app integration (no effect in a normal browser) ===== */
+const APP=window.AndroidBridge||null;
+function blobToBase64(b){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)})}
+async function saveBlob(name,blob){
+ if(APP){try{APP.saveFile(name,blob.type||'application/octet-stream',await blobToBase64(blob))}catch(e){alert('Could not save the file. '+e)}return}
+ let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+// Called by the Android back button. Returns true when the app handled it.
+window.__appBack=()=>{if($('taskModal').classList.contains('open')){closeModal();return true}let v=document.querySelector('.nav button.active')?.dataset.view;if(v&&v!=='all'){switchView('all');window.scrollTo({top:0,behavior:'smooth'});return true}return false};
+if(APP){document.documentElement.classList.add('in-app');document.querySelectorAll('#exportBackup ~ * , .card .note').forEach(n=>{if(/Browser storage/.test(n.textContent))n.textContent='Data is stored only on this phone and is deleted if you uninstall the app. Export a backup regularly.'})}
+/* ===== Installable web app (PWA) ===== */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!APP){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker not registered',e)))}
+let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBtn').hidden=false});
+$('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('installBtn').hidden=true};
+window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('App installed. Open it from your home screen.')});
+function tickClock(){let d=new Date();$('dateNow').textContent=d.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'short',year:'numeric'});$('timeNow').textContent=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tickClock();setInterval(tickClock,1000);render();
+</script></body></html>
